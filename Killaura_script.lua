@@ -1,5 +1,5 @@
 -- =====================================================================
--- УНИВЕРСАЛЬНЫЙ ХАБ (ЛЮБАЯ ИГРА) by HOapew71
+-- УНИВЕРСАЛЬНЫЙ ХАБ (ЛЮБАЯ ИГРА) by HOapew71 (исправленный)
 -- =====================================================================
 local player = game.Players.LocalPlayer
 local char = player.Character or player.CharacterAdded:Wait()
@@ -25,7 +25,7 @@ local bv = nil
 local espObjects = {}
 local killRadius = 30
 local speed = 60
-local farmTargets = {}
+local noclipConnection = nil
 
 -- ===== GUI (ГЛАВНОЕ МЕНЮ) =====
 local screenGui = Instance.new("ScreenGui")
@@ -70,7 +70,36 @@ local function createButton(text, posY, color, callback)
     return btn
 end
 
--- ===== ФУНКЦИИ =====
+-- ===== ИСПРАВЛЕННЫЙ НОКЛИП =====
+local function toggleNoclip()
+    noclip = not noclip
+    if noclip then
+        if noclipConnection then noclipConnection:Disconnect() end
+        noclipConnection = rs.Heartbeat:Connect(function()
+            if player.Character then
+                for _, v in pairs(player.Character:GetDescendants()) do
+                    if v:IsA("BasePart") then
+                        v.CanCollide = false
+                    end
+                end
+            end
+        end)
+    else
+        if noclipConnection then
+            noclipConnection:Disconnect()
+            noclipConnection = nil
+        end
+        if player.Character then
+            for _, v in pairs(player.Character:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = true
+                end
+            end
+        end
+    end
+end
+
+-- ===== ОСТАЛЬНЫЕ ФУНКЦИИ =====
 local function toggleFly()
     fly = not fly
     if fly then
@@ -79,13 +108,6 @@ local function toggleFly()
         bv.Parent = root
     else
         if bv then bv:Destroy() bv = nil end
-    end
-end
-
-local function toggleNoclip()
-    noclip = not noclip
-    for _, s in pairs(Enum.HumanoidStateType:GetEnumItems()) do
-        hum:SetStateEnabled(s, not noclip)
     end
 end
 
@@ -192,7 +214,7 @@ rs.Heartbeat:Connect(function()
         end
     end
 
-    -- AutoFarm (ищем объекты с ресурсами)
+    -- AutoFarm
     if autoFarm then
         for _, obj in pairs(workspace:GetDescendants()) do
             if obj:IsA("Part") and (obj.Name:lower():find("coin") or obj.Name:lower():find("money") or obj.Name:lower():find("chest") or obj.Name:lower():find("resource")) then
@@ -221,7 +243,7 @@ rs.Heartbeat:Connect(function()
     end
 end)
 
--- ===== ПЕРЕПОДКЛЮЧЕНИЕ =====
+-- ===== ПЕРЕПОДКЛЮЧЕНИЕ ПРИ СМЕРТИ =====
 player.CharacterAdded:Connect(function(newChar)
     char = newChar
     root = char:WaitForChild("HumanoidRootPart")
@@ -231,4 +253,4 @@ player.CharacterAdded:Connect(function(newChar)
     if espEnabled then updateESP() end
 end)
 
-print("✅ УНИВЕРСАЛЬНЫЙ ХАБ ЗАГРУЖЕН!")
+print("✅ УНИВЕРСАЛЬНЫЙ ХАБ (ИСПРАВЛЕННЫЙ) ЗАГРУЖЕН!")
